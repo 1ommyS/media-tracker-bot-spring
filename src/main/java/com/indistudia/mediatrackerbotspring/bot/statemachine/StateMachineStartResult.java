@@ -1,4 +1,4 @@
-package com.indistudia.bot.statemachine;
+package com.indistudia.mediatrackerbotspring.bot.statemachine;
 
 /**
  * Результат попытки запуска сценария через state machine.

@@ -1,3 +1,26 @@
 spring:
+  cloud.openfeign.client.config:
+    kinopoisk:
+      url: https://kinopoiskapiunofficial.tech/
+      logger-level: FULL
+      connect-timeout: 200
+      read-timeout: 30000
+  main:
+    web-application-type: none
   application:
     name: media-tracker-bot-spring
+  jpa.hibernate:
+    ddl-auto: update
+    show-sql: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/media_tracker
+    username: media_tracker
+    password: media_tracker
+
+business-logic:
+  telegram:
+    token: 8793078626:AAH3Am26HnWNXugocqA8a4wYGxYyGNCBRIY
+    username: mediatrackeritparkbot
+  kinopoisk:
+    base-url: https://kinopoiskapiunofficial.tech/
+    api-key: 8478f4ef-2d5b-46a5-bceb-429272ebc525

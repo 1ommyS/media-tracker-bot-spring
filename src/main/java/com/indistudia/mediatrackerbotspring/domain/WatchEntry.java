@@ -1,6 +1,6 @@
-package com.indistudia.domain;
+package com.indistudia.mediatrackerbotspring.domain;
 
-import com.indistudia.domain.vo.WatchEntryStatus;
+import com.indistudia.mediatrackerbotspring.domain.vo.WatchEntryStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

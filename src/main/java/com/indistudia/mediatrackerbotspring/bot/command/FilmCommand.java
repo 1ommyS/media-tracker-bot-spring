@@ -1,8 +1,8 @@
-package com.indistudia.bot.command;
+package com.indistudia.mediatrackerbotspring.bot.command;
 
-import com.indistudia.bot.CommandContext;
-import com.indistudia.domain.Media;
-import com.indistudia.service.FilmsProxy;
+import com.indistudia.mediatrackerbotspring.bot.CommandContext;
+import com.indistudia.mediatrackerbotspring.domain.Media;
+import com.indistudia.mediatrackerbotspring.service.FilmsProxy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 

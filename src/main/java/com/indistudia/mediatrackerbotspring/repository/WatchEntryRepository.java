@@ -1,29 +1,35 @@
-package com.indistudia.repository;
+package com.indistudia.mediatrackerbotspring.repository;
 
-import com.indistudia.domain.WatchEntry;
-import org.hibernate.Session;
+import com.indistudia.mediatrackerbotspring.domain.WatchEntry;
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
+@RequiredArgsConstructor
+@Repository
 public class WatchEntryRepository {
-    public Optional<WatchEntry> findByUserAndMedia(Session session, Long userId, Long mediaId) {
+    private final EntityManager entityManager;
+
+    public Optional<WatchEntry> findByUserAndMedia(Long userId, Long mediaId) {
         String hql = """
                 from WatchEntry we
                 where we.user.id = :userId and we.media.id = :mediaId
                 """;
 
-        return session.createQuery(hql, WatchEntry.class)
+        return Optional.ofNullable(entityManager.createQuery(hql, WatchEntry.class)
                 .setParameter("userId", userId)
                 .setParameter("mediaId", mediaId)
-                .uniqueResultOptional();
+                .getSingleResultOrNull());
     }
 
-    public void save(Session session, WatchEntry watchEntry) {
-        session.persist(watchEntry);
+    public void save(WatchEntry watchEntry) {
+        entityManager.persist(watchEntry);
     }
 
-    public List<WatchEntry> findLatestByUserId(Session session, Long userId, int limit) {
+    public List<WatchEntry> findLatestByUserId(Long userId, int limit) {
         String hql = """
                 from WatchEntry we
                 join fetch we.media
@@ -31,7 +37,7 @@ public class WatchEntryRepository {
                 order by we.statusChangedAt desc
                 """;
 
-        return session.createQuery(hql, WatchEntry.class)
+        return entityManager.createQuery(hql, WatchEntry.class)
                 .setParameter("userId", userId)
                 .setMaxResults(limit)
                 .getResultList();

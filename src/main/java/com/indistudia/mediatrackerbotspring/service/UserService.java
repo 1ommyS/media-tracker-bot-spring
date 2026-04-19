@@ -1,43 +1,34 @@
-package com.indistudia.service;
+package com.indistudia.mediatrackerbotspring.service;
 
-import com.indistudia.cache.CacheProvider;
-import com.indistudia.config.TransactionSessionManager;
-import com.indistudia.domain.User;
-import com.indistudia.repository.UserRepository;
+import com.indistudia.mediatrackerbotspring.domain.User;
+import com.indistudia.mediatrackerbotspring.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @RequiredArgsConstructor
+@Service
+@Slf4j
 public class UserService {
     private final UserRepository userRepository;
-    private final TransactionSessionManager transactionSessionManager;
-
-    private final Logger logger = LoggerFactory.getLogger(UserService.class);
 
     public Optional<User> findByTelegramId(Long telegramId) {
-        var fromCache = CacheProvider.get("USER-" + telegramId);
-
-        if (fromCache != null) {
-            return (Optional<User>) fromCache;
-        }
-
-        var user = transactionSessionManager.inSession(session -> userRepository.findByTelegramId(session, telegramId));
-        CacheProvider.set("USER-" + telegramId, user);
-        return user;
+        return userRepository.findByTelegramId(telegramId);
     }
 
-    public User findById(int userId) {
-        return transactionSessionManager.inSession(session -> userRepository.findById(session, userId).orElseThrow(() -> {
-            logger.atError().addKeyValue("userId", userId).log("User with this id not found");
+    public User findById(Long userId) {
+        return userRepository.findById(userId).orElseThrow(() -> {
+            log.atError().addKeyValue("userId", userId).log("User with this id not found");
             return new RuntimeException("User with id " + userId + " not found");
-        }));
+        });
     }
 
+    @Transactional
     public void save(User user) {
-        transactionSessionManager.inTx(session -> userRepository.save(session, user));
+        userRepository.save(user);
     }
 
     public User getOrCreateByTelegramId(String username, Long telegramId) {

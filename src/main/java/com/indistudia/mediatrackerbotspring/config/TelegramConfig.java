@@ -1,7 +1,8 @@
-package com.indistudia.config;
+package com.indistudia.mediatrackerbotspring.config;
 
+//@ConfigurationProperties("telegram.bot")
 public record TelegramConfig(
-        String telegramBotToken,
-        String telegramBotUsername
+        String token,
+        String username
 ) {
 }

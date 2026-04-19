@@ -1,70 +1,65 @@
-package com.indistudia.integration;
+package com.indistudia.mediatrackerbotspring.integration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.indistudia.config.AppConfig;
-import com.indistudia.integration.dto.FilmSearchResponse;
+import com.indistudia.mediatrackerbotspring.config.BusinessLogicProperties;
+import com.indistudia.mediatrackerbotspring.integration.dto.FilmSearchResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
-import java.net.URI;
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.Optional;
 
 @Slf4j
+@Component
+@RequiredArgsConstructor
 public class KinopoiskHttpClient {
-    private final Object lock = new Object();
-    private long lastRequestAtMillis;
     private static final long MIN_REQUREST_INTERVAL_MS = 50L;
+    private final Object lock = new Object();
+    private final BusinessLogicProperties config;
+    private final BusinessLogicProperties businessLogicProperties;
+    private long lastRequestAtMillis;
 
-    private final HttpClient httpClient;
-    private final ObjectMapper objectMapper;
-    private final AppConfig config;
-
-    public KinopoiskHttpClient(AppConfig config, ObjectMapper objectMapper) {
-        this.config = config;
-        this.objectMapper = objectMapper;
-
-        this.httpClient = HttpClient.newBuilder()
-                .version(HttpClient.Version.HTTP_1_1)
-                .connectTimeout(Duration.ofSeconds(5))
-                .build();
-    }
+    private final RestTemplate restTemplate;
 
     public Optional<FilmSearchResponse> search(String query, int page) {
         if (query == null || query.isBlank()) return Optional.empty();
 
-        String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
-        String path = "api/v2.1/films/search-by-keyword?keyword=" + encodedQuery + "&page=" + Math.max(page, 1);
+        String path = config.getKinopoisk().baseUrl() + "api/v2.1/films/search-by-keyword?keyword=" + query + "&page=" + Math.max(page, 1);
 
-        return Optional.ofNullable(executeJsonGet(path, FilmSearchResponse.class));
+        return Optional.ofNullable(executeJsonGet(path));
     }
 
-    private <T> T executeJsonGet(String pathWithQuery, Class<T> responseType) {
-        HttpRequest request = HttpRequest.newBuilder()
-                .timeout(Duration.ofSeconds(10))
-                .header("Content-Type", "application/json")
-                .headers("X-API-KEY", config.getKinopoiskConfig().kinopoiskApiKey())
-                .uri(URI.create(config.getKinopoiskConfig().kinopoiskBaseUrl() + pathWithQuery))
-                .build();
-
+    private FilmSearchResponse executeJsonGet(String pathWithQuery) {
         throttle();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setAccept(java.util.List.of(MediaType.APPLICATION_JSON));
+        headers.set("X-API-KEY", businessLogicProperties.getKinopoisk().apiKey());
+
         try {
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-
-            int statusCode = response.statusCode();
-
-            if (statusCode < 200 || statusCode >= 300) {
-                log.warn("Something went wrong", response.body());
-                return null;
-            }
-
-            return objectMapper.readValue(response.body(), responseType);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            return restTemplate.exchange(
+                    pathWithQuery,
+                    HttpMethod.GET,
+                    new HttpEntity<>(headers),
+                    FilmSearchResponse.class
+            ).getBody();
+        } catch (HttpStatusCodeException e) {
+            log.error(
+                    "Kinopoisk request failed. status={}, url={}, body={}",
+                    e.getStatusCode(),
+                    pathWithQuery,
+                    e.getResponseBodyAsString(),
+                    e
+            );
+            throw new RuntimeException("Kinopoisk API returned an error response", e);
+        } catch (RestClientException e) {
+            log.error("Kinopoisk request failed before response. url={}", pathWithQuery, e);
+            throw new RuntimeException("Kinopoisk API request failed", e);
         }
     }
 

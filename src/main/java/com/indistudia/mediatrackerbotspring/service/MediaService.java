@@ -1,39 +1,38 @@
-package com.indistudia.service;
+package com.indistudia.mediatrackerbotspring.service;
 
-import com.indistudia.config.TransactionSessionManager;
-import com.indistudia.domain.Media;
-import com.indistudia.repository.MediaRepository;
+import com.indistudia.mediatrackerbotspring.domain.Media;
+import com.indistudia.mediatrackerbotspring.repository.MediaRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
 @Slf4j
 @RequiredArgsConstructor
+@Service
 public class MediaService {
     private final MediaRepository mediaRepository;
-    private final TransactionSessionManager transactionSessionManager;
 
+    @Transactional
     public void save(Media media) {
-        transactionSessionManager.inTx(session -> mediaRepository.save(session, media));
+        mediaRepository.save(media);
     }
 
+    @Transactional
     public void saveAll(List<Media> medias) {
-        transactionSessionManager.inTx(session ->
-                medias.forEach(media ->
-                        mediaRepository.save(session, media)
-                )
+        medias.forEach(media ->
+                mediaRepository.save(media)
         );
     }
 
     public List<Media> findByQuery(String query) {
-        return transactionSessionManager.inSession(session ->
-                mediaRepository.findByQuery(session, query));
+        return mediaRepository.findByQuery(query);
     }
 
     public Optional<Media> findByExternalId(String externalId) {
-        return transactionSessionManager.inSession(session ->
-                mediaRepository.findByExternalId(session, externalId));
+        return mediaRepository.findByExternalId(externalId);
     }
 }

@@ -1,4 +1,4 @@
-package com.indistudia.util;
+package com.indistudia.mediatrackerbotspring.util;
 
 public class StringUtils {
     public static String firstNonBlank(String... values) {

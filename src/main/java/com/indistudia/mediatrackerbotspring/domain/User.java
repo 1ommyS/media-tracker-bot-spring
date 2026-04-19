@@ -1,4 +1,4 @@
-package com.indistudia.domain;
+package com.indistudia.mediatrackerbotspring.domain;
 
 import jakarta.persistence.*;
 import lombok.*;

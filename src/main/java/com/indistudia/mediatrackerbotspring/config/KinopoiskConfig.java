@@ -1,7 +1,7 @@
-package com.indistudia.config;
+package com.indistudia.mediatrackerbotspring.config;
 
 public record KinopoiskConfig(
-        String kinopoiskBaseUrl,
-        String kinopoiskApiKey
+        String baseUrl,
+        String apiKey
 ) {
 }

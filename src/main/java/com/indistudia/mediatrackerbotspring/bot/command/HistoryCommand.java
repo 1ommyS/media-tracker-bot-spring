@@ -1,11 +1,13 @@
-package com.indistudia.bot.command;
+package com.indistudia.mediatrackerbotspring.bot.command;
 
-import com.indistudia.bot.CommandContext;
-import com.indistudia.domain.WatchEntry;
-import com.indistudia.service.WatchEntryService;
+import com.indistudia.mediatrackerbotspring.bot.CommandContext;
+import com.indistudia.mediatrackerbotspring.domain.WatchEntry;
+import com.indistudia.mediatrackerbotspring.service.WatchEntryService;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
+
+import static com.indistudia.mediatrackerbotspring.domain.vo.WatchEntryStatus.*;
 
 @RequiredArgsConstructor
 public class HistoryCommand implements Command {

@@ -1,4 +1,4 @@
-package com.indistudia.integration.dto;
+package com.indistudia.mediatrackerbotspring.integration.dto;
 
 import java.util.List;
 

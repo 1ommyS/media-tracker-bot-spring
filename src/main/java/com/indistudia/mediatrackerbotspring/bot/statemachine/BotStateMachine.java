@@ -1,6 +1,6 @@
-package com.indistudia.bot.statemachine;
+package com.indistudia.mediatrackerbotspring.bot.statemachine;
 
-import com.indistudia.bot.CommandContext;
+import com.indistudia.mediatrackerbotspring.bot.CommandContext;
 
 import java.util.Optional;
 
@@ -46,7 +46,7 @@ public interface BotStateMachine {
     /**
      * Пробует обработать входящее сообщение как шаг активного сценария.
      *
-     * @param context контекст команды
+     * @param context      контекст команды
      * @param incomingText входящий текст сообщения
      * @return ответ пользователю, если сообщение обработано FSM; пустое значение, если FSM не обработала сообщение
      */

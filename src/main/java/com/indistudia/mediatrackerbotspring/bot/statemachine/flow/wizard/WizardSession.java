@@ -1,6 +1,6 @@
-package com.indistudia.bot.statemachine.flow.wizard;
+package com.indistudia.mediatrackerbotspring.bot.statemachine.flow.wizard;
 
-import com.indistudia.domain.Media;
+import com.indistudia.mediatrackerbotspring.domain.Media;
 import lombok.Getter;
 import lombok.Setter;
 

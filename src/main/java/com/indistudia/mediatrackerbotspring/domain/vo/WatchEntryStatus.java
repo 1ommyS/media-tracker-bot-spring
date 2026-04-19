@@ -1,4 +1,4 @@
-package com.indistudia.domain.vo;
+package com.indistudia.mediatrackerbotspring.domain.vo;
 
 public enum WatchEntryStatus {
     COMPLETED,

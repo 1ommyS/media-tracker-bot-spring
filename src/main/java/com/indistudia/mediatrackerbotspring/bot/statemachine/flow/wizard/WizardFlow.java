@@ -1,15 +1,15 @@
-package com.indistudia.bot.statemachine.flow.wizard;
+package com.indistudia.mediatrackerbotspring.bot.statemachine.flow.wizard;
 
-import com.indistudia.bot.CommandContext;
-import com.indistudia.bot.command.WizardCommand;
-import com.indistudia.bot.statemachine.BotStateMachine;
-import com.indistudia.bot.statemachine.StateMachineStartResult;
-import com.indistudia.domain.Media;
-import com.indistudia.domain.vo.WatchEntryStatus;
-import com.indistudia.service.FilmsProxy;
-import com.indistudia.service.MediaService;
-import com.indistudia.service.WatchEntryService;
+import com.indistudia.mediatrackerbotspring.bot.CommandContext;
+import com.indistudia.mediatrackerbotspring.bot.command.WizardCommand;
+import com.indistudia.mediatrackerbotspring.bot.statemachine.BotStateMachine;
+import com.indistudia.mediatrackerbotspring.bot.statemachine.StateMachineStartResult;
+import com.indistudia.mediatrackerbotspring.domain.Media;
+import com.indistudia.mediatrackerbotspring.domain.vo.WatchEntryStatus;
+import com.indistudia.mediatrackerbotspring.service.FilmsProxy;
+import com.indistudia.mediatrackerbotspring.service.WatchEntryService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @RequiredArgsConstructor
+@Component
 public class WizardFlow implements BotStateMachine {
     private final FilmsProxy filmsProxy;
     private final WatchEntryService watchEntryService;

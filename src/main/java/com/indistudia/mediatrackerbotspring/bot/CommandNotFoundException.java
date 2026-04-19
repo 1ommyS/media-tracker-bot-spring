@@ -1,4 +1,4 @@
-package com.indistudia.bot;
+package com.indistudia.mediatrackerbotspring.bot;
 
 public class CommandNotFoundException extends RuntimeException {
     public CommandNotFoundException() {

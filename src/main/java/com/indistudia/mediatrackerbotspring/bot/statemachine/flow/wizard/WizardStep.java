@@ -1,4 +1,4 @@
-package com.indistudia.bot.statemachine.flow.wizard;
+package com.indistudia.mediatrackerbotspring.bot.statemachine.flow.wizard;
 
 public enum WizardStep {
     WAITING_TITLE,

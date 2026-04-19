@@ -1,6 +1,7 @@
-package com.indistudia.bot.command;
+package com.indistudia.mediatrackerbotspring.bot.command;
 
-import com.indistudia.bot.CommandContext;
+
+import com.indistudia.mediatrackerbotspring.bot.CommandContext;
 
 /**
  * process message exact like /start
@@ -10,7 +11,7 @@ public class StartCommand implements Command {
     public String execute(CommandContext context, String... args) {
         return """
                 Привет! Я помогу найти фильм по Кинопоиску.
-
+                
                 Доступные команды:
                 /start - показать это сообщение
                 /film <название> - найти фильм по названию

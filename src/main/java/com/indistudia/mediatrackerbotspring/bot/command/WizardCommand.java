@@ -1,14 +1,14 @@
-package com.indistudia.bot.command;
+package com.indistudia.mediatrackerbotspring.bot.command;
 
-import com.indistudia.bot.CommandContext;
-import com.indistudia.bot.statemachine.BotStateMachine;
-import com.indistudia.bot.statemachine.StateMachineStartResult;
+import com.indistudia.mediatrackerbotspring.bot.CommandContext;
+import com.indistudia.mediatrackerbotspring.bot.statemachine.BotStateMachine;
+import com.indistudia.mediatrackerbotspring.bot.statemachine.StateMachineStartResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @RequiredArgsConstructor
 @Slf4j
-public class WizardCommand implements Command{
+public class WizardCommand implements Command {
     public static final String WIZARD_FLOW_KEY = "film-wizard";
     private final BotStateMachine stateMachine;
 

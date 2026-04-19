@@ -1,13 +1,11 @@
-package com.indistudia.bot;
+package com.indistudia.mediatrackerbotspring.bot;
 
-import com.indistudia.config.AppConfig;
-import com.indistudia.bot.statemachine.BotStateMachine;
-import com.indistudia.bot.statemachine.NoopBotStateMachine;
-import com.indistudia.service.FilmsProxy;
-import com.indistudia.service.MediaService;
-import com.indistudia.service.UserService;
-import com.indistudia.service.WatchEntryService;
+import com.indistudia.mediatrackerbotspring.bot.statemachine.BotStateMachine;
+import com.indistudia.mediatrackerbotspring.config.BusinessLogicProperties;
+import com.indistudia.mediatrackerbotspring.service.UserService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Message;
@@ -15,25 +13,22 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.api.objects.User;
 
 @Slf4j
+@Component
+@RequiredArgsConstructor
 public class MediaTrackerBot extends TelegramLongPollingBot {
-    private final AppConfig appConfig;
+    private final BusinessLogicProperties businessLogicProperties;
     private final UserService userService;
     private final CommandResolver commandResolver;
     private final BotStateMachine botStateMachine;
 
-    public MediaTrackerBot(
-            AppConfig appConfig,
-            UserService userService,
-            FilmsProxy filmsProxy,
-            MediaService mediaService,
-            WatchEntryService watchEntryService,
-            BotStateMachine botStateMachine
-    ) {
-        super(appConfig.getTelegramConfig().telegramBotToken());
-        this.appConfig = appConfig;
-        this.userService = userService;
-        this.botStateMachine = botStateMachine;
-        this.commandResolver = new CommandResolver(filmsProxy, mediaService, watchEntryService, botStateMachine);
+    @Override
+    public String getBotToken() {
+        return businessLogicProperties.getTelegram().token();
+    }
+
+    @Override
+    public String getBotUsername() {
+        return businessLogicProperties.getTelegram().username();
     }
 
     @Override
@@ -44,10 +39,6 @@ public class MediaTrackerBot extends TelegramLongPollingBot {
         handleMessage(update.getMessage());
     }
 
-    @Override
-    public String getBotUsername() {
-        return appConfig.getTelegramConfig().telegramBotUsername();
-    }
 
     private void handleMessage(Message message) {
         Long chatId = message.getChatId();

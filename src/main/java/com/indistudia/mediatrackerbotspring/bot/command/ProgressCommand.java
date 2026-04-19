@@ -1,10 +1,10 @@
-package com.indistudia.bot.command;
+package com.indistudia.mediatrackerbotspring.bot.command;
 
-import com.indistudia.bot.CommandContext;
-import com.indistudia.domain.Media;
-import com.indistudia.domain.vo.WatchEntryStatus;
-import com.indistudia.service.MediaService;
-import com.indistudia.service.WatchEntryService;
+import com.indistudia.mediatrackerbotspring.bot.CommandContext;
+import com.indistudia.mediatrackerbotspring.domain.Media;
+import com.indistudia.mediatrackerbotspring.domain.vo.WatchEntryStatus;
+import com.indistudia.mediatrackerbotspring.service.MediaService;
+import com.indistudia.mediatrackerbotspring.service.WatchEntryService;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Locale;
