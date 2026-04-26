@@ -1,8 +1,8 @@
 package com.indistudia.mediatrackerbotspring.bot.command;
 
 import com.indistudia.mediatrackerbotspring.bot.CommandContext;
-import com.indistudia.mediatrackerbotspring.domain.Media;
-import com.indistudia.mediatrackerbotspring.domain.vo.WatchEntryStatus;
+import com.indistudia.mediatrackerbotspring.integration.dto.MediaDto;
+import com.indistudia.mediatrackerbotspring.integration.dto.WatchEntryStatus;
 import com.indistudia.mediatrackerbotspring.service.MediaService;
 import com.indistudia.mediatrackerbotspring.service.WatchEntryService;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ public class ProgressCommand implements Command {
         String mediaId = args[0].trim();
         String rawStatus = args[1].trim();
 
-        Optional<Media> media = mediaService.findByExternalId(mediaId);
+        Optional<MediaDto> media = mediaService.findByExternalId(mediaId);
         if (media.isEmpty()) {
             return "Фильм с mediaId " + mediaId + " не найден. Сначала найди его командой /film.";
         }
@@ -35,7 +35,7 @@ public class ProgressCommand implements Command {
         }
 
         watchEntryService.updateProgress(context.user(), media.get(), status.get());
-        return "Обновлено: " + media.get().getTitle() + " -> " + normalizeStatus(status.get());
+        return "Обновлено: " + media.get().title() + " -> " + normalizeStatus(status.get());
     }
 
     private Optional<WatchEntryStatus> parseStatus(String rawStatus) {

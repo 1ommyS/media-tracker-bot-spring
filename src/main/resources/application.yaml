@@ -1,10 +1,25 @@
 spring:
   cloud.openfeign.client.config:
-    kinopoisk:
-      url: https://kinopoiskapiunofficial.tech/
+    films:
+      url: http://localhost:8090/api/v1/films
       logger-level: FULL
       connect-timeout: 200
-      read-timeout: 30000
+      read-timeout: 2000
+    watch-entries:
+      url: http://localhost:8090/api/v1/watch-entries
+      logger-level: FULL
+      connect-timeout: 200
+      read-timeout: 2000
+    users:
+      url: http://localhost:8090/api/v1/users
+      logger-level: FULL
+      connect-timeout: 200
+      read-timeout: 2000
+    media:
+      url: http://localhost:8090/api/v1/media
+      logger-level: FULL
+      connect-timeout: 200
+      read-timeout: 2000
   main:
     web-application-type: none
   application:

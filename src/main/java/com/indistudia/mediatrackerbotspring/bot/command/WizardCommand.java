@@ -15,7 +15,7 @@ public class WizardCommand implements Command {
     @Override
     public String execute(CommandContext context, String... args) {
         if (args.length == 0)
-            return "Формат: /wizzard старт";
+            return "Формат: /wizard start";
 
         StateMachineStartResult result = stateMachine.startFlow(context, WIZARD_FLOW_KEY);
 

@@ -4,8 +4,8 @@ import com.indistudia.mediatrackerbotspring.bot.CommandContext;
 import com.indistudia.mediatrackerbotspring.bot.command.WizardCommand;
 import com.indistudia.mediatrackerbotspring.bot.statemachine.BotStateMachine;
 import com.indistudia.mediatrackerbotspring.bot.statemachine.StateMachineStartResult;
-import com.indistudia.mediatrackerbotspring.domain.Media;
-import com.indistudia.mediatrackerbotspring.domain.vo.WatchEntryStatus;
+import com.indistudia.mediatrackerbotspring.integration.dto.MediaDto;
+import com.indistudia.mediatrackerbotspring.integration.dto.WatchEntryStatus;
 import com.indistudia.mediatrackerbotspring.service.FilmsProxy;
 import com.indistudia.mediatrackerbotspring.service.WatchEntryService;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +34,7 @@ public class WizardFlow implements BotStateMachine {
             return StateMachineStartResult.NOT_IMPLEMENTED;
         }
 
-        Long userId = context.user().getId();
+        Long userId = context.user().id();
 
         if (sessions.containsKey(userId)) {
             return StateMachineStartResult.ALREADY_RUNNING;
@@ -47,12 +47,12 @@ public class WizardFlow implements BotStateMachine {
 
     @Override
     public boolean hasActiveFlow(CommandContext context) {
-        return sessions.containsKey(context.user().getId());
+        return sessions.containsKey(context.user().id());
     }
 
     @Override
     public Optional<String> tryHandle(CommandContext context, String incomingText) {
-        WizardSession session = sessions.get(context.user().getId());
+        WizardSession session = sessions.get(context.user().id());
 
         if (session == null) {
             return Optional.empty();
@@ -61,7 +61,7 @@ public class WizardFlow implements BotStateMachine {
         String text = incomingText.trim();
 
         if ("/cancel".equalsIgnoreCase(text)) {
-            sessions.remove(context.user().getId());
+            sessions.remove(context.user().id());
             return Optional.of("Команда отменена");
         }
 
@@ -73,7 +73,7 @@ public class WizardFlow implements BotStateMachine {
     }
 
     private String handleTitle(WizardSession session, String text) {
-        List<Media> films = filmsProxy.findFilms(text);
+        List<MediaDto> films = filmsProxy.findFilms(text);
 
         if (films.isEmpty()) {
             return "Ничего не найдено! Повтори попытку";
@@ -85,8 +85,8 @@ public class WizardFlow implements BotStateMachine {
 
         var sb = new StringBuilder();
 
-        for (Media media : films) {
-            sb.append(media.formatFilm()).append("\n");
+        for (MediaDto media : films) {
+            sb.append(formatFilm(media)).append("\n\n");
         }
 
         sb.append("Выбери фильм и отправь его mediaId");
@@ -96,7 +96,9 @@ public class WizardFlow implements BotStateMachine {
     private String handleMediaId(WizardSession session, String mediaId) {
         if (mediaId.isBlank()) return "Отправь корректный mediaId";
 
-        Optional<Media> selected = session.getCandidates().stream().filter(media -> media.getExternalId().equals(mediaId)).findFirst();
+        Optional<MediaDto> selected = session.getCandidates().stream()
+                .filter(media -> media.externalId().equals(mediaId))
+                .findFirst();
 
         if (selected.isEmpty()) {
             return "Отправь корректный mediaId";
@@ -121,10 +123,10 @@ public class WizardFlow implements BotStateMachine {
 
         watchEntryService.updateProgress(context.user(), session.getSelectedMedia(), status.get());
 
-        Media media = session.getSelectedMedia();
-        sessions.remove(context.user().getId());
+        MediaDto media = session.getSelectedMedia();
+        sessions.remove(context.user().id());
 
-        return "Готово! Для медиа " + media.getTitle() + " завершен процесс";
+        return "Готово! Для медиа " + media.title() + " завершен процесс";
     }
 
     private Optional<WatchEntryStatus> parseStatus(String rawStatus) {
@@ -135,5 +137,10 @@ public class WizardFlow implements BotStateMachine {
             case "DROPPED" -> Optional.of(WatchEntryStatus.DROPPED);
             default -> Optional.empty();
         };
+    }
+
+    private String formatFilm(MediaDto media) {
+        String year = media.year() == null ? "?" : media.year().toString();
+        return media.title() + " (" + year + ")" + "\nmediaId: " + media.externalId();
     }
 }

@@ -1,7 +1,7 @@
 package com.indistudia.mediatrackerbotspring.bot.command;
 
 import com.indistudia.mediatrackerbotspring.bot.CommandContext;
-import com.indistudia.mediatrackerbotspring.domain.Media;
+import com.indistudia.mediatrackerbotspring.integration.dto.MediaDto;
 import com.indistudia.mediatrackerbotspring.service.FilmsProxy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +22,7 @@ public class FilmCommand implements Command {
             return "Укажи название фильма: /film Интерстеллар";
         }
 
-        List<Media> searchResponse = filmsProxy.findFilms(query);
+        List<MediaDto> searchResponse = filmsProxy.findFilms(query);
 
         if (searchResponse.isEmpty()) {
             return "По запросу \"" + query + "\" ничего не найдено.";
@@ -35,8 +35,13 @@ public class FilmCommand implements Command {
         searchResponse
                 .stream()
                 .limit(FILM_LIMIT)
-                .forEach(film -> messageBuilder.append(film.formatFilm()).append("\n\n"));
+                .forEach(film -> messageBuilder.append(formatFilm(film)).append("\n\n"));
 
         return messageBuilder.toString().trim();
+    }
+
+    private String formatFilm(MediaDto film) {
+        String year = film.year() == null ? "?" : film.year().toString();
+        return film.title() + " (" + year + ")" + "\nmediaId: " + film.externalId();
     }
 }

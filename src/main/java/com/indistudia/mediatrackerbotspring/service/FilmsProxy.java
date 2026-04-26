@@ -1,42 +1,23 @@
 package com.indistudia.mediatrackerbotspring.service;
 
-import com.indistudia.mediatrackerbotspring.domain.Media;
-import com.indistudia.mediatrackerbotspring.integration.KinopoiskFeignHttpClient;
-import com.indistudia.mediatrackerbotspring.integration.dto.FilmSearchResponse;
-import com.indistudia.mediatrackerbotspring.mappers.MediaMapper;
+import com.indistudia.mediatrackerbotspring.integration.FilmsFeignClient;
+import com.indistudia.mediatrackerbotspring.integration.dto.MediaDto;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
-@RequiredArgsConstructor
-@Slf4j
 @Service
+@RequiredArgsConstructor
 public class FilmsProxy {
-    private final MediaService mediaService;
-    private final KinopoiskFeignHttpClient kinopoiskFeignHttpClient;
+    private final FilmsFeignClient filmsFeignClient;
 
-    @Cacheable(cacheNames = "find_films_cache", key = "#query")
-    public List<Media> findFilms(String query) {
-        var media = mediaService.findByQuery(query);
-
-        if (!media.isEmpty())
-            return media;
-
-        Optional<FilmSearchResponse> filmSearchResponse = kinopoiskFeignHttpClient.searchByKeyword(query, 1);
-        var films = MediaMapper.convertToDomain(filmSearchResponse);
-        saveFilms(films);
-        return films;
-    }
-
-    private void saveFilms(List<Media> media) {
-        try {
-            mediaService.saveAll(media);
-        } catch (Exception e) {
-            log.error(e.getMessage(), e);
+    public List<MediaDto> findFilms(String query) {
+        if (query == null || query.isBlank()) {
+            return List.of();
         }
+
+        List<MediaDto> response = filmsFeignClient.search(query.trim());
+        return response == null ? List.of() : response;
     }
 }

@@ -11,6 +11,4 @@ import org.springframework.boot.context.properties.NestedConfigurationProperty;
 public class BusinessLogicProperties {
     @NestedConfigurationProperty
     TelegramConfig telegram;
-    @NestedConfigurationProperty
-    KinopoiskConfig kinopoisk;
 }

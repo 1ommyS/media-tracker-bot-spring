@@ -1,46 +1,31 @@
 package com.indistudia.mediatrackerbotspring.service;
 
-import com.indistudia.mediatrackerbotspring.domain.Media;
-import com.indistudia.mediatrackerbotspring.domain.User;
-import com.indistudia.mediatrackerbotspring.domain.WatchEntry;
-import com.indistudia.mediatrackerbotspring.domain.vo.WatchEntryStatus;
-import com.indistudia.mediatrackerbotspring.repository.WatchEntryRepository;
-import jakarta.transaction.Transactional;
+import com.indistudia.mediatrackerbotspring.integration.WatchEntriesFeignClient;
+import com.indistudia.mediatrackerbotspring.integration.dto.MediaDto;
+import com.indistudia.mediatrackerbotspring.integration.dto.UpdateWatchEntryDto;
+import com.indistudia.mediatrackerbotspring.integration.dto.UserDto;
+import com.indistudia.mediatrackerbotspring.integration.dto.WatchEntryDto;
+import com.indistudia.mediatrackerbotspring.integration.dto.WatchEntryStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
 
-@RequiredArgsConstructor
 @Service
+@RequiredArgsConstructor
 public class WatchEntryService {
-    private final WatchEntryRepository watchEntryRepository;
+    private final WatchEntriesFeignClient watchEntriesFeignClient;
 
-    @Transactional
-    public void updateProgress(User user, Media media, WatchEntryStatus status) {
-        WatchEntry watchEntry = watchEntryRepository
-                .findByUserAndMedia(user.getId(), media.getId())
-                .orElseGet(() -> {
-                    WatchEntry created = new WatchEntry();
-                    created.setUser(user);
-                    created.setMedia(media);
-                    return created;
-                });
+    public WatchEntryDto updateProgress(UserDto user, MediaDto media, WatchEntryStatus status) {
+        return watchEntriesFeignClient.updateProgress(new UpdateWatchEntryDto(user.id(), media.externalId(), status));
+    }
 
-        watchEntry.setStatus(status);
-        watchEntry.setStatusChangedAt(LocalDateTime.now());
-
-        if (watchEntry.getId() == null) {
-            watchEntryRepository.save(watchEntry);
+    public List<WatchEntryDto> findLatest(UserDto user, int limit) {
+        List<WatchEntryDto> entries = watchEntriesFeignClient.findLatest(user.id());
+        if (entries == null || entries.isEmpty()) {
+            return List.of();
         }
+
+        return entries.stream().limit(limit).toList();
     }
-
-
-    public List<WatchEntry> findLatest(User user, int limit) {
-        List<WatchEntry> entries = watchEntryRepository.findLatestByUserId(user.getId(), limit);
-        return entries == null ? Collections.emptyList() : entries;
-    }
-
 }

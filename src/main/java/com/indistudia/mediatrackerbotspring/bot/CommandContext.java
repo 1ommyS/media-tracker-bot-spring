@@ -1,6 +1,6 @@
 package com.indistudia.mediatrackerbotspring.bot;
 
-import com.indistudia.mediatrackerbotspring.domain.User;
+import com.indistudia.mediatrackerbotspring.integration.dto.UserDto;
 
-public record CommandContext(User user) {
+public record CommandContext(UserDto user) {
 }

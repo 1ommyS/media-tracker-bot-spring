@@ -1,6 +1,6 @@
 package com.indistudia.mediatrackerbotspring.bot.statemachine.flow.wizard;
 
-import com.indistudia.mediatrackerbotspring.domain.Media;
+import com.indistudia.mediatrackerbotspring.integration.dto.MediaDto;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,7 +10,7 @@ import java.util.List;
 @Setter
 public class WizardSession {
     private WizardStep step = WizardStep.WAITING_TITLE;
-    private List<Media> candidates;
+    private List<MediaDto> candidates;
     private String searchQuery;
-    private Media selectedMedia;
+    private MediaDto selectedMedia;
 }

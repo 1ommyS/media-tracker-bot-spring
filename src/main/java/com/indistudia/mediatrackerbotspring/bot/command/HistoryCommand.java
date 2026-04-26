@@ -1,13 +1,11 @@
 package com.indistudia.mediatrackerbotspring.bot.command;
 
 import com.indistudia.mediatrackerbotspring.bot.CommandContext;
-import com.indistudia.mediatrackerbotspring.domain.WatchEntry;
+import com.indistudia.mediatrackerbotspring.integration.dto.WatchEntryDto;
 import com.indistudia.mediatrackerbotspring.service.WatchEntryService;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
-
-import static com.indistudia.mediatrackerbotspring.domain.vo.WatchEntryStatus.*;
 
 @RequiredArgsConstructor
 public class HistoryCommand implements Command {
@@ -22,7 +20,7 @@ public class HistoryCommand implements Command {
             return "Формат: /history <N>, где N от 1 до " + MAX_LIMIT;
         }
 
-        List<WatchEntry> entries = watchEntryService.findLatest(context.user(), limit);
+        List<WatchEntryDto> entries = watchEntryService.findLatest(context.user(), limit);
         if (entries.isEmpty()) {
             return "История пуста. Добавь прогресс через /progress.";
         }
@@ -32,17 +30,17 @@ public class HistoryCommand implements Command {
                 .append(" фильмов:\n\n");
 
         for (int i = 0; i < entries.size(); i++) {
-            WatchEntry entry = entries.get(i);
+            WatchEntryDto entry = entries.get(i);
             builder.append(i + 1)
                     .append(". ")
-                    .append(entry.getMedia().getTitle())
+                    .append(entry.media().title())
                     .append(" (")
-                    .append(entry.getMedia().getYear())
+                    .append(entry.media().year())
                     .append(")")
                     .append(" | ")
                     .append(formatStatus(entry))
                     .append(" | ")
-                    .append(entry.getStatusChangedAt())
+                    .append(entry.statusChangedAt())
                     .append("\n");
         }
 
@@ -65,8 +63,8 @@ public class HistoryCommand implements Command {
         }
     }
 
-    private String formatStatus(WatchEntry entry) {
-        return switch (entry.getStatus()) {
+    private String formatStatus(WatchEntryDto entry) {
+        return switch (entry.status()) {
             case PLANNED -> "planned";
             case WACTHING -> "watching";
             case COMPLETED -> "completed";
